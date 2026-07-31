@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix Remix Remix Remix Unmapped - Music Culture Archive",
+  "description": "An interactive music culture archive exploring album universes, sample genealogy, lore, theories, felt states, and connected track networks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
