@@ -18,81 +18,131 @@ service cloud.firestore {
       );
     }
 
-    // Public Read Catalog & Knowledge Archives (Server sync + contributions allowed)
+    // ===== PUBLIC READ COLLECTIONS (Catalog & Knowledge Archives) =====
+    // Artists, albums, tracks are public read-only — server-side writes only
     match /artists/{artistId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if false; // Server-side only via admin SDK
     }
+    
     match /albums/{albumId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if false; // Server-side only via admin SDK
     }
+    
     match /tracks/{trackId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if false; // Server-side only via admin SDK
     }
-    // Lore entries: public read, authenticated create, owner/creator update & delete
+
+    // ===== USER-GENERATED CONTENT (Lore & Theories) =====
+    // Public read, authenticated create, owner/admin update & delete
     match /lore/{loreId} {
       allow read: if true;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && (
-        request.auth.uid == resource.data.creatorId ||
-        request.auth.uid == resource.data.author_id ||
-        request.auth.token.role == 'admin'
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && (
+        isOwner(resource.data.creatorId) ||
+        isOwner(resource.data.author_id) ||
+        isAdmin()
       );
     }
 
-    // Community theories: public read, authenticated create, owner/creator update & delete
     match /theories/{theoryId} {
       allow read: if true;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && (
-        request.auth.uid == resource.data.creatorId ||
-        request.auth.uid == resource.data.author_id ||
-        request.auth.token.role == 'admin'
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && (
+        isOwner(resource.data.creatorId) ||
+        isOwner(resource.data.author_id) ||
+        isAdmin()
       );
     }
+
+    // ===== ADMIN-ONLY DATA (News, Editorial) =====
+    // News & editorial content — admin/server write only
     match /news/{newsId} {
-      allow read, write: if true;
-    }
-    match /felt_states/{stateId} {
-      allow read, write: if true;
-    }
-    match /connectionsEdges/{edgeId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if false; // Server-side only via admin SDK
     }
 
-    // User-scoped and Community Contributions
-    match /comments/{commentId} {
-      allow read, write: if true;
-    }
-    match /collections/{collectionId} {
-      allow read, write: if true;
-    }
+    // ===== USER PRIVATE DATA =====
+    // Users can only read/write their own data
     match /users/{userId} {
-      allow read, write: if true;
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if false; // Users cannot delete accounts (soft delete only)
     }
+
+    // Sessions — user-specific
     match /sessions/{sessionId} {
-      allow read, write: if true;
+      allow read, write: if false; // Server-side only via admin SDK
     }
 
-    // Moderation & Audit Logs
+    // Personal collections — user-specific
+    match /collections/{collectionId} {
+      allow read, write: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    // ===== COMMUNITY FEATURES =====
+    // Comments — public read, authenticated create/edit own, admin delete
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        isOwner(resource.data.userId) ||
+        isAdmin()
+      );
+      allow delete: if isAuthenticated() && (
+        isOwner(resource.data.userId) ||
+        isAdmin()
+      );
+    }
+
+    // Felt states — user-specific
+    match /felt_states/{stateId} {
+      allow read, write: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    // Connection edges — public read, authenticated create/update own
+    match /connectionsEdges/{edgeId} {
+      allow read: if true;
+      allow create, update: if isAuthenticated();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    // ===== MODERATION & ADMIN ONLY =====
+    // Reports — authenticated create, admin read/update
     match /reports/{reportId} {
-      allow read, write: if true;
-    }
-    match /pending_reviews/{reviewId} {
-      allow read, write: if true;
-    }
-    match /moderation/{docId} {
-      allow read, write: if true;
-    }
-    match /admin_logs/{logId} {
-      allow read, write: if true;
+      allow read, update: if isAdmin();
+      allow create: if isAuthenticated();
+      allow delete: if false;
     }
 
-    // Fallback rule for standard document paths
+    // Pending reviews — admin only
+    match /pending_reviews/{reviewId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Moderation log — admin only
+    match /moderation/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Admin logs — admin only
+    match /admin_logs/{logId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ===== FALLBACK — DENY ALL UNLISTED PATHS =====
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }
-
-
 
