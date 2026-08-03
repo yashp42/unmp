@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "users": {
+      "title": "users",
+      "description": "User accounts and contributor profiles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "username": { "type": "string" },
+        "handle": { "type": "string" },
+        "role": { "type": "string" }
+      },
+      "required": ["id", "email"]
+    },
+    "artists": {
+      "title": "artists",
+      "description": "Artist catalog and metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "albums": {
+      "title": "albums",
+      "description": "Album catalog and lore universes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "tracks": {
+      "title": "tracks",
+      "description": "Track catalog with indexed discovery fields",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "artist_id": { "type": "string" },
+        "artist_name": { "type": "string" },
+        "album_id": { "type": "string" },
+        "release_date": { "type": "string", "description": "Indexed ISO 8601 release date (YYYY-MM-DD)" },
+        "genre": { "type": "string", "description": "Primary genre index field" },
+        "secondary_genre": { "type": "string", "description": "Secondary subgenre index field" },
+        "popularity": { "type": "number", "description": "Indexed popularity rank score (0-100)" }
+      },
+      "required": ["id", "title"]
+    },
+    "lore": {
+      "title": "lore",
+      "description": "Archive lore entries and stories",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "theories": {
+      "title": "theories",
+      "description": "Community theories and evidence",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "news": {
+      "title": "news",
+      "description": "Music culture news articles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "comments": {
+      "title": "comments",
+      "description": "User comments on lore/theories/news",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" }
+      },
+      "required": ["id"]
+    },
+    "connectionsEdges": {
+      "title": "connectionsEdges",
+      "description": "Connection graph edges between tracks/albums",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" }
+      },
+      "required": ["id"]
+    },
+    "collections": {
+      "title": "collections",
+      "description": "Saved collections and world archives",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" }
+      },
+      "required": ["id"]
+    },
+    "felt_states": {
+      "title": "felt_states",
+      "description": "Emotional felt state categorizations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["id"]
+    },
+    "sessions": {
+      "title": "sessions",
+      "description": "User authentication tokens and session references",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" }
+      },
+      "required": ["userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "#/entities/users",
+      "description": "User profile collection"
+    },
+    "/artists/{artistId}": {
+      "schema": "#/entities/artists",
+      "description": "Artist collection"
+    },
+    "/albums/{albumId}": {
+      "schema": "#/entities/albums",
+      "description": "Album collection"
+    },
+    "/tracks/{trackId}": {
+      "schema": "#/entities/tracks",
+      "description": "Track collection"
+    },
+    "/lore/{loreId}": {
+      "schema": "#/entities/lore",
+      "description": "Lore entries collection"
+    },
+    "/theories/{theoryId}": {
+      "schema": "#/entities/theories",
+      "description": "Theories collection"
+    },
+    "/news/{newsId}": {
+      "schema": "#/entities/news",
+      "description": "News articles collection"
+    },
+    "/comments/{commentId}": {
+      "schema": "#/entities/comments",
+      "description": "Comments collection"
+    },
+    "/connectionsEdges/{edgeId}": {
+      "schema": "#/entities/connectionsEdges",
+      "description": "Connections graph edges collection"
+    },
+    "/collections/{collectionId}": {
+      "schema": "#/entities/collections",
+      "description": "Saved user collections"
+    },
+    "/felt_states/{stateId}": {
+      "schema": "#/entities/felt_states",
+      "description": "Felt states collection"
+    },
+    "/sessions/{token}": {
+      "schema": "#/entities/sessions",
+      "description": "Session tokens collection"
+    }
+  }
+}
