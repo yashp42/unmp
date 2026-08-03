@@ -33,12 +33,6 @@ export const Login: React.FC = () => {
     setSuccessMsg('');
     if (!email.trim()) return;
 
-    const inputLower = email.trim().toLowerCase();
-    if (inputLower === 'yash' || inputLower === 'yash@unmapped') {
-      setStep('admin');
-      return;
-    }
-
     setLoading(true);
     try {
       const res = await sendOtp(email.trim(), undefined, 'login');
@@ -180,6 +174,21 @@ export const Login: React.FC = () => {
               </>
             )}
           </button>
+
+          <div className="border-t border-neutral-200 pt-4 mt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setStep('admin');
+                setError('');
+                setEmail('');
+                setPassword('');
+              }}
+              className="text-xs font-mono uppercase tracking-wider text-neutral-600 hover:text-[var(--ink)] underline"
+            >
+              Director Console →
+            </button>
+          </div>
         </form>
       )}
 
@@ -254,7 +263,23 @@ export const Login: React.FC = () => {
         <form onSubmit={handleAdminLogin} className="brutal-card-static p-6 sm:p-8 bg-white border-2 border-[var(--ink)] space-y-5">
           <div className="p-3 bg-neutral-100 border border-neutral-300 font-mono text-xs text-neutral-700 flex items-center gap-2">
             <Lock className="w-4 h-4 text-black shrink-0" />
-            <span>Director Key required for <strong>{email}</strong>.</span>
+            <span>Director Key required.</span>
+          </div>
+
+          <div>
+            <label htmlFor="admin-email" className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink)] block mb-1.5">
+              Admin Email
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@unmapped.music"
+              className="brutal-input font-mono text-base min-h-[48px]"
+              required
+              data-testid="admin-email"
+            />
           </div>
 
           <div>
@@ -287,6 +312,14 @@ export const Login: React.FC = () => {
           >
             {loading ? 'Authenticating…' : 'Enter Director Console'}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setStep('request')}
+            className="text-xs font-mono uppercase tracking-wider text-neutral-600 hover:text-[var(--ink)] underline w-full text-center"
+          >
+            ← Back to User Login
+          </button>
         </form>
       )}
 
@@ -301,3 +334,4 @@ export const Login: React.FC = () => {
 };
 
 export default Login;
+
